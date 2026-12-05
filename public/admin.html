@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Organizers</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="common.js"></script>
+  <script defer src="export.js"></script>
+  <script defer src="tex-import.js"></script>
+  <script defer src="admin.js"></script>
+  <script defer src="admin-problems.js"></script>
+  <script defer src="admin-results.js"></script>
+</head>
+<body class="admin">
+  <header class="topbar">
+    <div class="brand"><span id="contest-name">Contests</span> <span class="muted">· organizers</span></div>
+    <div class="timer-wrap" id="timer-wrap" hidden>
+      <div class="timer" id="timer">--:--</div>
+      <div class="timer-label" id="timer-label"></div>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-ghost" href="index.html" target="_blank" rel="noopener">Participant site</a>
+      <button type="button" class="btn btn-ghost" id="logout-btn" hidden>Log out</button>
+    </div>
+  </header>
+
+  <nav class="admin-nav" id="admin-nav" hidden>
+    <a href="#/contests" data-nav="contests">Contests</a>
+    <a href="#/people" data-nav="people">People</a>
+    <a href="#/settings" data-nav="settings">Settings</a>
+  </nav>
+
+  <main class="wide">
+    <section class="view" id="view-loading">
+      <div class="card center"><p class="muted">Connecting…</p></div>
+    </section>
+
+    <section class="view" id="view-setup" hidden>
+      <div class="card">
+        <h2>Almost there</h2>
+        <p id="setup-intro">The site is deployed, but one thing is still missing:</p>
+        <div id="setup-database" hidden>
+          <h3>Connect a database</h3>
+          <ol>
+            <li>Open your project on <strong>vercel.com</strong> and go to the <strong>Storage</strong> tab.</li>
+            <li>Choose <strong>Create Database</strong> → <strong>Neon</strong> (Serverless Postgres) → the <strong>Free</strong> plan. Any region near you is fine.</li>
+            <li>When asked, <strong>connect it to this project</strong> (leave the environment-variable prefix empty).</li>
+            <li>Go to <strong>Deployments</strong>, open the menu (⋯) of the newest deployment and choose <strong>Redeploy</strong>.</li>
+          </ol>
+          <p class="muted">The site creates its own tables the first time it runs. You never have to open the database.</p>
+        </div>
+        <div id="setup-password" hidden>
+          <h3>Set the admin password</h3>
+          <ol>
+            <li>Open your project on <strong>vercel.com</strong> → <strong>Settings</strong> → <strong>Environment Variables</strong>.</li>
+            <li>Add a variable named <code>ADMIN_PASSWORD</code>. Its value is the password you want to use on this page (make it long).</li>
+            <li>Go to <strong>Deployments</strong>, open the menu (⋯) of the newest deployment and choose <strong>Redeploy</strong>.</li>
+          </ol>
+        </div>
+        <p><button type="button" class="btn btn-primary" id="setup-retry">Check again</button></p>
+        <p class="error" id="setup-error" hidden></p>
+      </div>
+    </section>
+
+    <section class="view" id="view-login" hidden>
+      <div class="card narrow">
+        <h2>Organizer login</h2>
+        <form id="login-form" novalidate>
+          <label for="password-input">Admin password</label>
+          <input id="password-input" type="password" autocomplete="current-password" required>
+          <p class="error" id="login-error" hidden></p>
+          <button type="submit" class="btn btn-primary" id="login-btn">Open admin page</button>
+        </form>
+        <p class="muted small" style="margin-top:12px">This is the <code>ADMIN_PASSWORD</code> you set in the Vercel project. To change it, change it there and redeploy.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-main" hidden>
+      <div id="content"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+</body>
+</html>

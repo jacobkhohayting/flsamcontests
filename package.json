@@ -1,0 +1,15 @@
+{
+  "name": "contest-platform",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Math contest site (guts, team and individual rounds) for Vercel + Postgres",
+  "scripts": {
+    "dev": "node tools/dev-server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.12.1",
+    "pg": "^8.23.1"
+  }
+}

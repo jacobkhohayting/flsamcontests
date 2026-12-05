@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Leaderboard</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="common.js"></script>
+  <script defer src="leaderboard.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="contest-name">Leaderboard</div>
+    <div class="timer-wrap">
+      <div class="timer" id="timer">--:--</div>
+      <div class="timer-label" id="timer-label"></div>
+    </div>
+    <div class="topbar-actions">
+      <select id="contest-select" class="select-compact" aria-label="Contest"></select>
+      <a class="btn btn-ghost" id="back-link" href="index.html">Contest page</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="view" id="view-loading">
+      <div class="card center"><p class="muted">Loading…</p></div>
+    </section>
+
+    <section class="view" id="view-error" hidden>
+      <div class="card center">
+        <h2>Something went wrong</h2>
+        <p class="error" id="error-msg"></p>
+        <button type="button" class="btn btn-primary" id="retry-btn">Try again</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-empty" hidden>
+      <div class="card center"><p class="muted">There are no contests yet.</p></div>
+    </section>
+
+    <section class="view" id="view-board" hidden>
+      <div class="round-header">
+        <div>
+          <h2 id="board-title">Leaderboard</h2>
+          <p class="muted" id="board-sub"></p>
+        </div>
+        <p class="muted small" id="board-updated"></p>
+      </div>
+
+      <div class="card center" id="hidden-card" hidden>
+        <p id="hidden-text"></p>
+        <p><a class="btn btn-primary" id="login-link" href="index.html" hidden>Log in</a></p>
+      </div>
+
+      <div class="card" id="rank-card" hidden>
+        <div class="table-wrap"><table id="board"></table></div>
+        <p class="muted small center" id="board-foot"></p>
+      </div>
+
+      <div class="card" id="own-card" hidden>
+        <h2 id="own-title">Your results</h2>
+        <p><span class="score-big" id="own-score"></span> <span class="muted" id="own-rank"></span></p>
+        <div id="own-rounds"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+</body>
+</html>

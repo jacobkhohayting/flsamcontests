@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Contests</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="common.js"></script>
+  <script defer src="monitor.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="contest-name">Contests</div>
+    <div class="timer-wrap" id="timer-wrap" hidden>
+      <div class="timer" id="timer">--:--</div>
+      <div class="timer-label" id="timer-label"></div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-ghost" id="home-btn" hidden>All contests</button>
+      <a class="btn btn-ghost" id="leaderboard-link" href="leaderboard.html" target="_blank" rel="noopener" hidden>Leaderboard</a>
+      <button type="button" class="btn btn-ghost" id="rules-btn" hidden>Rules</button>
+      <button type="button" class="btn btn-ghost" id="logout-btn" hidden>Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="view" id="view-loading">
+      <div class="card center"><p class="muted">Connecting to the contest server…</p></div>
+    </section>
+
+    <section class="view" id="view-setup" hidden>
+      <div class="card center">
+        <h2>This site is still being set up</h2>
+        <p>The organizers have not finished setting it up yet. Please come back a little later.</p>
+        <p class="muted small">Organizers: open <a href="admin.html">the admin page</a> to see what is missing.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-error" hidden>
+      <div class="card center">
+        <h2>Something went wrong</h2>
+        <p class="error" id="error-msg"></p>
+        <button type="button" class="btn btn-primary" id="retry-btn">Try again</button>
+      </div>
+    </section>
+
+    <!-- Log in / sign up -->
+    <section class="view" id="view-auth" hidden>
+      <div class="card narrow">
+        <div class="tabs" id="auth-tabs" role="tablist" aria-label="Log in or sign up">
+          <button type="button" class="tab" role="tab" id="tab-login" aria-selected="true" data-mode="login">Log in</button>
+          <button type="button" class="tab" role="tab" id="tab-signup" aria-selected="false" data-mode="signup">Sign up</button>
+        </div>
+        <p class="muted" id="auth-intro"></p>
+        <form id="auth-form" novalidate>
+          <div id="name-wrap" hidden>
+            <label for="name-input">Your name</label>
+            <input id="name-input" type="text" maxlength="60" autocomplete="name">
+            <p class="muted small field-hint" id="name-hint"></p>
+          </div>
+          <label for="username-input">Username</label>
+          <input id="username-input" type="text" maxlength="24" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+          <p class="muted small field-hint" id="username-hint" hidden>3–24 letters or numbers, no spaces. You will use it to log in.</p>
+          <label for="password-input">Password</label>
+          <input id="password-input" type="password" maxlength="72" autocomplete="current-password" required>
+          <div id="confirm-wrap" hidden>
+            <label for="confirm-input">Password again</label>
+            <input id="confirm-input" type="password" maxlength="72" autocomplete="new-password">
+          </div>
+          <label class="check"><input type="checkbox" id="show-password"> Show password</label>
+          <div id="email-wrap" hidden>
+            <label for="email-input"><span id="email-label">Email</span> <span class="muted optional" id="email-optional">(optional)</span></label>
+            <input id="email-input" type="email" maxlength="120" autocomplete="email" inputmode="email">
+          </div>
+          <div id="code-wrap" hidden>
+            <label for="code-input">Registration code</label>
+            <input id="code-input" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <p class="muted small field-hint">The organizers give this code to the people taking part.</p>
+          </div>
+          <div id="consent-wrap" hidden>
+            <label class="check top"><input type="checkbox" id="agree-input"> <span>I have read <a href="privacy.html" target="_blank" rel="noopener">what this site records</a>, including what it notices during a contest.</span></label>
+            <label class="check top" id="permission-wrap"><input type="checkbox" id="permission-input"> <span>I am 13 or older, <strong>or</strong> my parent or guardian has said I may take part.</span></label>
+          </div>
+          <p class="error" id="auth-error" hidden></p>
+          <button type="submit" class="btn btn-primary" id="auth-btn">Log in</button>
+        </form>
+        <p class="muted small" id="auth-foot"></p>
+      </div>
+    </section>
+
+    <!-- Home: my team and the contests -->
+    <section class="view" id="view-home" hidden>
+      <div class="home-head">
+        <h2 id="home-hello">Hello!</h2>
+        <button type="button" class="btn btn-ghost" id="account-btn">My account</button>
+      </div>
+
+      <div class="card" id="team-card">
+        <h3>My team</h3>
+        <div id="team-none" hidden>
+          <p class="muted">You are not on a team yet. Team and guts rounds are played as a team (a team of one is fine); individual rounds need no team.</p>
+          <div class="split">
+            <form id="team-create-form" novalidate>
+              <label for="team-name-input">Start a new team</label>
+              <div class="row">
+                <input id="team-name-input" type="text" maxlength="40" placeholder="Team name" autocomplete="off">
+                <button type="submit" class="btn btn-primary">Create</button>
+              </div>
+            </form>
+            <form id="team-join-form" novalidate>
+              <label for="team-code-input">Join a teammate's team</label>
+              <div class="row">
+                <input id="team-code-input" type="text" maxlength="12" placeholder="Team code, e.g. K7M4QX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                <button type="submit" class="btn btn-primary">Join</button>
+              </div>
+            </form>
+          </div>
+          <p class="error" id="team-error" hidden></p>
+        </div>
+        <div id="team-some" hidden>
+          <div class="team-line">
+            <div><span class="team-name" id="team-name"></span> <span class="muted" id="team-size"></span></div>
+            <div class="team-code-box">Team code <code id="team-code"></code> <button type="button" class="btn btn-ghost btn-sm" id="team-copy-btn">Copy</button></div>
+          </div>
+          <p class="muted small">Give the team code to your teammates. They log in to their own accounts and choose “Join a teammate's team”.</p>
+          <ul class="member-list" id="team-members"></ul>
+          <p class="muted small" id="team-locked" hidden>Your team is in a contest that is running, so the team cannot change until it ends.</p>
+          <div class="row wrap" id="team-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="team-rename-btn" hidden>Rename team</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="team-newcode-btn" hidden>New team code</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="team-leave-btn">Leave team</button>
+          </div>
+          <p class="error" id="team-error2" hidden></p>
+        </div>
+      </div>
+
+      <h3 class="section-title">Contests</h3>
+      <div id="contest-list"></div>
+      <p class="muted center small"><a href="privacy.html" target="_blank" rel="noopener">Privacy and what this site records</a></p>
+    </section>
+
+    <section class="view" id="view-unscheduled" hidden>
+      <div class="card center">
+        <p class="muted">You are in as <strong id="unscheduled-team"></strong></p>
+        <h2>Not scheduled yet</h2>
+        <p>The organizers haven't set a start time for this contest yet. Check back later.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-waiting" hidden>
+      <div class="card center">
+        <p class="muted">You are in as <strong id="waiting-team"></strong></p>
+        <h2>The contest hasn't started yet</h2>
+        <p>It begins at <strong id="waiting-start"></strong> (your local time).</p>
+        <p>Keep this page open. The problems appear automatically when the countdown at the top reaches zero — there is nothing to click.</p>
+        <p class="muted" id="waiting-note"></p>
+      </div>
+    </section>
+
+    <section class="view" id="view-round" hidden>
+      <div class="round-header">
+        <div>
+          <h2 id="round-title">Round 1</h2>
+          <p class="muted" id="team-line"></p>
+          <p class="sync-status muted small" id="sync-status" aria-live="polite"></p>
+        </div>
+        <div class="round-side">
+          <div class="progress" id="progress" aria-label="Round progress"></div>
+          <button type="button" class="monitor-badge" id="monitor-badge" hidden>● Monitoring is on</button>
+        </div>
+      </div>
+      <div id="problems"></div>
+      <div class="card submit-card">
+        <p class="muted" id="submit-note"></p>
+        <button type="button" class="btn btn-primary btn-lg" id="submit-btn">Submit round</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-finished" hidden>
+      <div class="card center">
+        <h2 id="finished-title">All done</h2>
+        <p id="finished-text"></p>
+        <p class="muted" id="finished-note"></p>
+        <p><a class="btn btn-primary" id="finished-results" href="leaderboard.html" hidden>See results</a></p>
+      </div>
+    </section>
+
+    <section class="view" id="view-ended" hidden>
+      <div class="card center">
+        <h2>Time's up — the contest has ended</h2>
+        <p id="ended-note"></p>
+        <p class="muted" id="ended-lb"></p>
+        <p><a class="btn btn-primary" id="ended-results" href="leaderboard.html" hidden>See results</a></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- One problem card; cloned for each problem of the current round. -->
+  <template id="problem-template">
+    <article class="card problem">
+      <div class="problem-head">
+        <span class="problem-num">Problem 1</span>
+        <span class="problem-pts muted"></span>
+      </div>
+      <div class="problem-text"></div>
+      <img class="problem-image" alt="Figure for this problem" draggable="false" hidden>
+      <label class="answer-label">Your answer</label>
+      <input type="text" class="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200"
+             placeholder="e.g. 42, \frac{3}{7}, 2\sqrt{5}, \frac{\pi}{4}">
+      <div class="preview"><span class="muted">Your answer appears here as you type</span></div>
+    </article>
+  </template>
+
+  <!-- Rules (available from the top bar while in a contest). -->
+  <div class="modal" id="rules-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <div class="modal-head">
+        <h2 id="rules-title">Rules</h2>
+        <button type="button" class="btn btn-ghost" data-close>Close</button>
+      </div>
+      <div class="modal-body rules" id="rules-content"></div>
+    </div>
+  </div>
+
+  <!-- Before entering a contest: how it works, the rules, what is recorded. -->
+  <div class="modal" id="enter-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="enter-title">
+      <div class="modal-head">
+        <h2 id="enter-title">Enter contest</h2>
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      </div>
+      <form id="enter-form" novalidate>
+        <div class="modal-body rules" id="enter-body"></div>
+        <div class="modal-body enter-fields">
+          <div id="enter-passcode-wrap" hidden>
+            <label for="enter-passcode">Contest passcode</label>
+            <input id="enter-passcode" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <label class="check top"><input type="checkbox" id="enter-pledge"> <span id="enter-pledge-text">I will follow these rules.</span></label>
+          <p class="error" id="enter-error" hidden></p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="enter-btn">Enter contest</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Final review before answers are locked in. -->
+  <div class="modal" id="confirm-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-head"><h2 id="confirm-title">Submit this round?</h2></div>
+      <div class="modal-body">
+        <p id="confirm-intro">These answers will be submitted. <strong>This cannot be undone.</strong></p>
+        <div id="confirm-list"></div>
+        <p class="warn" id="confirm-warning" hidden></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close>Go back</button>
+        <button type="button" class="btn btn-primary" id="confirm-yes">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My account -->
+  <div class="modal" id="account-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="account-title">
+      <div class="modal-head">
+        <h2 id="account-title">My account</h2>
+        <button type="button" class="btn btn-ghost" data-close>Close</button>
+      </div>
+      <form id="account-form" novalidate>
+        <div class="modal-body">
+          <p class="muted small">Username: <strong id="account-username"></strong></p>
+          <label for="account-name">Your name</label>
+          <input id="account-name" type="text" maxlength="60" autocomplete="name">
+          <div id="account-email-wrap" hidden>
+            <label for="account-email" id="account-email-label">Email</label>
+            <input id="account-email" type="email" maxlength="120" autocomplete="email">
+          </div>
+          <h3 class="sub">Change password <span class="muted optional">(leave empty to keep it)</span></h3>
+          <label for="account-old">Current password</label>
+          <input id="account-old" type="password" maxlength="72" autocomplete="current-password">
+          <label for="account-new">New password</label>
+          <input id="account-new" type="password" maxlength="72" autocomplete="new-password">
+          <p class="error" id="account-error" hidden></p>
+          <p class="muted small">Forgot your password, or want your account deleted? Ask the organizers — they can reset or delete it.</p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="account-save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- What the monitor records (opened from the badge on the round page). -->
+  <div class="modal" id="monitor-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="monitor-title">
+      <div class="modal-head">
+        <h2 id="monitor-title">What this page records</h2>
+        <button type="button" class="btn btn-ghost" data-close>Close</button>
+      </div>
+      <div class="modal-body rules" id="monitor-body"></div>
+    </div>
+  </div>
+
+  <!-- Shown over the problems when the contest asks for fullscreen and the page is not in it. -->
+  <div class="gate" id="fs-gate" hidden>
+    <div class="gate-box">
+      <h2>This contest is taken in fullscreen</h2>
+      <p id="fs-gate-text">Press the button to switch this page to fullscreen. The problems are hidden until you do. Leaving fullscreen during the contest is noted for the organizers.</p>
+      <button type="button" class="btn btn-primary btn-lg" id="fs-enter-btn">Go fullscreen</button>
+      <p class="small"><button type="button" class="linklike" id="fs-skip-btn">My device can't do fullscreen</button></p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</body>
+</html>

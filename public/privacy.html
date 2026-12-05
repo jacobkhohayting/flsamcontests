@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Privacy</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="common.js"></script>
+  <script defer src="monitor.js"></script>
+  <script defer src="privacy.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="contest-name">Privacy</div>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-ghost no-print" id="print-btn">Print</button>
+      <a class="btn btn-ghost no-print" href="index.html">Contest page</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="view" id="view-loading">
+      <div class="card center"><p class="muted">Loading…</p></div>
+    </section>
+    <section class="view" id="view-error" hidden>
+      <div class="card center">
+        <h2>Something went wrong</h2>
+        <p class="error" id="error-msg"></p>
+      </div>
+    </section>
+    <section class="view" id="view-page" hidden>
+      <div class="card prose" id="notice"></div>
+      <div class="card prose print-break" id="form"></div>
+    </section>
+  </main>
+</body>
+</html>
